@@ -1,11 +1,30 @@
 import type { Ajustes, EstadoAcceso } from '@shared/types'
+import type { CLI, EstadoCLI } from './ai/cli'
 
 /** Lista de accesos que la app pide al correrla, con pasos para conseguir cada uno. */
-export function estadoAccesos(a: Ajustes, flowConSesion: boolean): EstadoAcceso[] {
+export function estadoAccesos(a: Ajustes, flowConSesion: boolean, clis: Record<CLI, EstadoCLI>): EstadoAcceso[] {
   return [
     {
-      id: 'claude', nombre: 'Claude (Anthropic)', listo: Boolean(a.anthropicApiKey), opcional: a.proveedor !== 'claude',
-      para: 'Escribir y ajustar guiones con Claude.',
+      id: 'claude-cli', nombre: 'Claude Code con tu suscripción', listo: clis.claude.instalado, opcional: a.proveedor !== 'claude-cli',
+      para: `Escribir guiones con tu plan Pro o Max, sin clave de API. ${clis.claude.instalado ? `Versión ${clis.claude.version}.` : ''}`,
+      pasos: [
+        'Instala Claude Code: en una terminal corre  npm install -g @anthropic-ai/claude-code',
+        'Corre  claude  una vez y entra con tu cuenta de claude.ai (Pro o Max).',
+        'Vuelve aquí y dale a "Probar". Si tienes ANTHROPIC_API_KEY en tu sistema, la app la ignora en este modo para que use tu suscripción.'
+      ]
+    },
+    {
+      id: 'codex-cli', nombre: 'Codex con tu suscripción de ChatGPT', listo: clis.codex.instalado && clis.codex.sesion !== false, opcional: a.proveedor !== 'codex-cli',
+      para: `Escribir guiones con tu plan de ChatGPT, sin clave de API. ${clis.codex.instalado ? clis.codex.detalle : ''}`,
+      pasos: [
+        'Instala Codex: en una terminal corre  npm install -g @openai/codex',
+        'Corre  codex login  y entra con tu cuenta de ChatGPT.',
+        'Vuelve aquí y dale a "Probar".'
+      ]
+    },
+    {
+      id: 'claude', nombre: 'Claude por API (opcional)', listo: Boolean(a.anthropicApiKey), opcional: a.proveedor !== 'claude',
+      para: 'Alternativa por clave de API (se cobra aparte de tu suscripción).',
       pasos: [
         'Entra a console.anthropic.com con tu cuenta (es distinta de claude.ai).',
         'Ve a Settings > API Keys y crea una clave.',
@@ -13,8 +32,8 @@ export function estadoAccesos(a: Ajustes, flowConSesion: boolean): EstadoAcceso[
       ]
     },
     {
-      id: 'openai', nombre: 'GPT (OpenAI)', listo: Boolean(a.openaiApiKey), opcional: a.proveedor !== 'openai',
-      para: 'Escribir y ajustar guiones con GPT.',
+      id: 'openai', nombre: 'GPT por API (opcional)', listo: Boolean(a.openaiApiKey), opcional: a.proveedor !== 'openai',
+      para: 'Alternativa por clave de API (se cobra aparte de tu suscripción).',
       pasos: [
         'Entra a platform.openai.com y ve a API keys.',
         'Crea una clave y pégala en "Clave de OpenAI".',

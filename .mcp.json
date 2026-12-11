@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "mesa-studio": {
+      "command": "node",
+      "args": ["out/main/mcp.js"]
+    }
+  }
+}

@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { llamar } from '../api'
 import type { ReelAbierto } from '../App'
 
-export function Flow({ abierto }: { abierto: ReelAbierto | null }) {
+export interface PedidoFlow { numero: number; prompt: string; vez: number }
+
+export function Flow({ abierto, pedido }: { abierto: ReelAbierto | null; pedido?: PedidoFlow | null }) {
   const hueco = useRef<HTMLDivElement>(null)
   const [avisos, setAvisos] = useState<string[]>([])
   const [sesion, setSesion] = useState<boolean | null>(null)
@@ -34,6 +36,14 @@ export function Flow({ abierto }: { abierto: ReelAbierto | null }) {
     const r = await llamar<{ ok: boolean; motivo?: string }>('flow:llenar', texto)
     avisar(r.ok ? `Prompt ${numero ?? ''} escrito. Revisa y dale a generar en Flow.` : (r.motivo ?? 'No pude escribir el prompt.'))
   }
+
+  // Tu IA pidió llenar una escena por MCP: se espera a que Flow cargue y se escribe el prompt. Generar lo decides tú.
+  useEffect(() => {
+    if (!pedido) return
+    avisar(`Tu IA pidió la escena ${pedido.numero}.`)
+    const t = setTimeout(() => { llenar(pedido.numero, pedido.prompt).catch((e) => avisar(e.message)) }, 2500)
+    return () => clearTimeout(t)
+  }, [pedido?.vez])
 
   return (
     <div>

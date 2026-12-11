@@ -1,8 +1,15 @@
 import { z } from 'zod'
 
 /** Proveedor de IA que escribe en la Mesa. */
-export const ProveedorIA = z.enum(['claude', 'openai'])
+/**
+ * Quién escribe los guiones.
+ * - claude-cli / codex-cli: Claude Code o Codex instalados en tu compu, con tu suscripción (Pro/Max o ChatGPT). Sin clave de API.
+ * - claude / openai: por API, con clave.
+ */
+export const ProveedorIA = z.enum(['claude-cli', 'codex-cli', 'claude', 'openai'])
 export type ProveedorIA = z.infer<typeof ProveedorIA>
+
+export { NOMBRE_PROVEEDOR } from './proveedores'
 
 /** Un componente del kit de gráficos de Remotion. La lista es dinámica: el CLI crea componentes nuevos por reel. */
 export const ComponenteKit = z.object({
@@ -83,7 +90,8 @@ export const Reel = z.object({
   id: z.string(),
   mesaId: z.string(),
   creado: z.string(),
-  proveedor: ProveedorIA,
+  /** Quién escribió el guion: un proveedor de la app o "agente" si lo escribió una IA desde afuera (MCP). */
+  proveedor: z.string(),
   idea: z.string(),
   guion: GuionReel.nullable(),
   recursos: z.array(Recurso).default([]),
@@ -117,7 +125,7 @@ export interface Ajustes {
 
 export const AJUSTES_POR_DEFECTO: Ajustes = {
   carpetaTrabajo: '',
-  proveedor: 'claude',
+  proveedor: 'claude-cli',
   anthropicApiKey: '',
   claudeModelo: 'claude-opus-5-5',
   openaiApiKey: '',

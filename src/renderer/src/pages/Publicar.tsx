@@ -3,14 +3,20 @@ import type { Reel, ResultadoRegla } from '@shared/types'
 import { llamar } from '../api'
 import type { ReelAbierto } from '../App'
 
-interface Borrador { token: string; red: string; video: string; texto: string; titulo: string; modo: string; reglas: ResultadoRegla[]; bloqueado: boolean }
+export interface Borrador { token: string; red: string; video: string; texto: string; titulo: string; modo: string; reglas: ResultadoRegla[]; bloqueado: boolean }
 
-export function Publicar({ abierto, setAbierto }: { abierto: ReelAbierto | null; setAbierto: (r: ReelAbierto) => void }) {
+export function Publicar({ abierto, setAbierto, externo, limpiarExterno }: { abierto: ReelAbierto | null; setAbierto: (r: ReelAbierto) => void; externo?: Borrador | null; limpiarExterno?: () => void }) {
   const [reglas, setReglas] = useState<ResultadoRegla[]>([])
   const [video, setVideo] = useState('')
   const [borrador, setBorrador] = useState<Borrador | null>(null)
   const [msg, setMsg] = useState('')
   const [subiendo, setSubiendo] = useState(false)
+  const [desdeIA, setDesdeIA] = useState(false)
+
+  // Una IA (Claude Code o Codex) preparó la subida por MCP: se muestra aquí y la confirmas tú.
+  useEffect(() => {
+    if (externo) { setBorrador(externo); setVideo(externo.video); setDesdeIA(true); limpiarExterno?.() }
+  }, [externo])
 
   const revisar = async () => { if (abierto) setReglas(await llamar('reels:revisar', abierto.ruta)) }
   useEffect(() => {
@@ -33,7 +39,7 @@ export function Publicar({ abierto, setAbierto }: { abierto: ReelAbierto | null;
   const confirmar = async () => {
     if (!borrador) return
     setSubiendo(true)
-    try { setMsg(await llamar('redes:confirmar', borrador.token, abierto.ruta)); setBorrador(null) }
+    try { setMsg(await llamar('redes:confirmar', borrador.token, abierto.ruta)); setBorrador(null); setDesdeIA(false) }
     catch (e) { setMsg((e as Error).message) } finally { setSubiendo(false) }
   }
 
@@ -65,6 +71,7 @@ export function Publicar({ abierto, setAbierto }: { abierto: ReelAbierto | null;
       {borrador && (
         <div className="modal"><div className="caja">
           <h2>¿Subir a {borrador.red === 'facebook' ? 'Facebook' : 'YouTube'}?</h2>
+          {desdeIA && <p className="aviso">Tu IA preparó esta subida. Revisa todo: solo se sube si tú das clic en "Sí, subir".</p>}
           <p><b>Cómo queda:</b> {borrador.modo}</p>
           <p><b>Video:</b> {borrador.video}</p>
           <p><b>Texto:</b></p><pre>{borrador.texto}</pre>
@@ -72,7 +79,7 @@ export function Publicar({ abierto, setAbierto }: { abierto: ReelAbierto | null;
           {borrador.bloqueado && <p className="error">Hay errores en el chequeo. Corrígelos antes de subir.</p>}
           <div className="fila">
             <button className="b p" disabled={borrador.bloqueado || subiendo} onClick={confirmar}>{subiendo ? 'Subiendo…' : 'Sí, subir'}</button>
-            <button className="b" onClick={() => setBorrador(null)}>Cancelar</button>
+            <button className="b" onClick={() => { setBorrador(null); setDesdeIA(false) }}>Cancelar</button>
           </div>
         </div></div>
       )}

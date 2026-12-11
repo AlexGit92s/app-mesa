@@ -1,6 +1,6 @@
 {
   "name": "app-mesa",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Mesa de guiones de escritorio: la IA (Claude o GPT) escribe el guion, ElevenLabs pone la voz, Google Flow genera las imágenes y la skill motor arma el reel en Remotion.",
   "license": "MIT",
   "private": true,
@@ -13,10 +13,13 @@
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "test": "vitest run",
     "check": "npm run typecheck && npm test",
-    "dist": "electron-vite build && electron-builder"
+    "dist": "electron-vite build && electron-builder",
+    "mesa": "node out/main/mesa.js",
+    "mcp": "node out/main/mcp.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "openai": "^7.73.0",
     "zod": "^4.6.7"
   },
@@ -37,10 +40,30 @@
   "build": {
     "appId": "hn.mesastudio.app",
     "productName": "Mesa Studio",
-    "files": ["out/**", "skills/**", "rules/**", "examples/**"],
-    "extraResources": [{ "from": "skills", "to": "skills" }, { "from": "rules", "to": "rules" }],
-    "win": { "target": "nsis" },
-    "mac": { "target": "dmg" },
-    "linux": { "target": "AppImage" }
+    "files": [
+      "out/**",
+      "skills/**",
+      "rules/**",
+      "examples/**"
+    ],
+    "extraResources": [
+      {
+        "from": "skills",
+        "to": "skills"
+      },
+      {
+        "from": "rules",
+        "to": "rules"
+      }
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "mac": {
+      "target": "dmg"
+    },
+    "linux": {
+      "target": "AppImage"
+    }
   }
 }

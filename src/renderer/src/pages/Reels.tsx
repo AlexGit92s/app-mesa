@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { duracionEstimada } from '@shared/guion'
+import { NOMBRE_PROVEEDOR } from '@shared/proveedores'
 import type { GuionReel, LineaGuion, Mesa, ProveedorIA, Recurso, Reel } from '@shared/types'
 import { llamar } from '../api'
 import type { ReelAbierto } from '../App'
@@ -15,7 +16,7 @@ interface Props {
 export function Reels({ mesas, mesa, setMesaId, abierto, setAbierto }: Props) {
   const [lista, setLista] = useState<ReelAbierto[]>([])
   const [idea, setIdea] = useState('')
-  const [proveedor, setProveedor] = useState<ProveedorIA>('claude')
+  const [proveedor, setProveedor] = useState<ProveedorIA>('claude-cli')
   const [instruccion, setInstruccion] = useState('')
   const [ocupado, setOcupado] = useState('')
   const [msg, setMsg] = useState('')
@@ -81,7 +82,7 @@ export function Reels({ mesas, mesa, setMesaId, abierto, setAbierto }: Props) {
             <select value={mesa?.id ?? ''} onChange={(e) => setMesaId(e.target.value)}>{mesas.map((m) => <option key={m.id} value={m.id}>{m.nombre}</option>)}</select>
           </div>
           <div style={{ flex: 1 }}><label>IA que escribe</label>
-            <select value={proveedor} onChange={(e) => setProveedor(e.target.value as ProveedorIA)}><option value="claude">Claude</option><option value="openai">GPT (OpenAI)</option></select>
+            <select value={proveedor} onChange={(e) => setProveedor(e.target.value as ProveedorIA)}>{Object.entries(NOMBRE_PROVEEDOR).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
           </div>
           <div style={{ flex: 2 }}><label>Reels de esta mesa</label>
             <select value={abierto?.ruta ?? ''} onChange={(e) => setAbierto(lista.find((x) => x.ruta === e.target.value) ?? null)}>

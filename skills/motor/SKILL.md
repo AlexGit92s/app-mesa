@@ -44,6 +44,14 @@ Si falta `voice.mp3` o `images/`, para y dile al usuario qué falta. No inventes
     Haz un render de prueba corto o un frame por escena si el usuario lo pide.
 12. **Render**: `npx remotion render <Composición> out/reel.mp4`. Mesa Studio busca el video ahí para revisarlo y subirlo.
 
+## Si tienes las herramientas `mesa-studio`
+
+- `leer_reel` te dice qué archivos ya existen (voz, words.json, imágenes, video).
+- Si faltan imágenes, usa `prompts_flow` y `flow_llenar_escena` (el usuario da clic en generar).
+- Si falta `words.json` pero hay voz, usa `tiempos_desde_audio`.
+- Si cambias el guion, guárdalo con `guardar_guion` para que se regeneren script.md y timeline.json.
+- Al terminar el render, corre `revisar_reglas` y, si el usuario quiere, `preparar_subida`. Él confirma en la app.
+
 ## Reglas
 
 - No publiques nada. Subir es trabajo de Mesa Studio y siempre lo confirma el usuario.
