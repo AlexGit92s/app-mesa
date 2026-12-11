@@ -49,6 +49,9 @@ Si falta `voice.mp3` o `images/`, para y dile al usuario qué falta. No inventes
 - `leer_reel` te dice qué archivos ya existen (voz, words.json, imágenes, video).
 - Si faltan imágenes, usa `prompts_flow` y `flow_llenar_escena` (el usuario da clic en generar).
 - Si falta `words.json` pero hay voz, usa `tiempos_desde_audio`.
+- Si falta la voz, prepárala en la web de ElevenLabs con `elevenlabs_web_llenar` (el usuario da clic en generar y la descarga cae en `voice.mp3`) o por API con `generar_voz` si él lo pide.
+- Antes de montar, `vista_previa` te dice cuántos segundos dura, qué escenas no tienen imagen y si los tiempos son reales o estimados.
+- Si el usuario tiene su propio proyecto Remotion, Mesa Studio copia los archivos del reel a `public/mesa/<id del reel>/` dentro de ese proyecto. Usa sus componentes desde ahí y no copies su código al repo de Mesa Studio.
 - Si cambias el guion, guárdalo con `guardar_guion` para que se regeneren script.md y timeline.json.
 - Al terminar el render, corre `revisar_reglas` y, si el usuario quiere, `preparar_subida`. Él confirma en la app.
 

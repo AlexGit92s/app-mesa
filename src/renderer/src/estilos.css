@@ -30,3 +30,14 @@ button:disabled { opacity: .5; cursor: default; }
 .modal .caja { background: var(--panel); border: 1px solid var(--borde); border-radius: 10px; padding: 20px; width: min(640px, 92vw); max-height: 88vh; overflow: auto; }
 ul.reglas { list-style: none; padding: 0; margin: 0; } ul.reglas li { padding: 4px 0; }
 pre { white-space: pre-wrap; background: #0d1014; padding: 10px; border-radius: 6px; border: 1px solid var(--borde); }
+.vista { display: grid; grid-template-columns: 380px 1fr; gap: 16px; align-items: start; }
+.vista-player { background: #000; border-radius: 8px; padding: 10px; }
+.pasos { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+.pasos button { background: #1a1f26; border: 1px solid var(--borde); color: var(--suave); padding: 6px 12px; border-radius: 999px; cursor: pointer; font: inherit; }
+.pasos button.activo { border-color: var(--acento); color: var(--texto); }
+.pasos button.hecho { color: var(--verde); }
+.chat { display: flex; flex-direction: column; gap: 8px; max-height: 340px; overflow: auto; margin-bottom: 10px; }
+.chat .tu { align-self: flex-end; background: #2a323d; padding: 8px 12px; border-radius: 10px; max-width: 80%; }
+.chat .ia { align-self: flex-start; background: #0d1014; border: 1px solid var(--borde); padding: 8px 12px; border-radius: 10px; max-width: 80%; }
+.ideas { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.idea { background: #0d1014; border: 1px solid var(--borde); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }

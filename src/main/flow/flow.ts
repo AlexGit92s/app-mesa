@@ -1,16 +1,7 @@
-import { BrowserWindow, WebContentsView, clipboard, session, shell, type Rectangle } from 'electron'
+import { BrowserWindow, clipboard, shell, type DownloadItem } from 'electron'
 import { join } from 'node:path'
+import { VentanaWeb } from '../web/ventana'
 import { scriptGenerar, scriptLlenar, scriptSigueGenerando } from './selectores'
-
-const PARTICION = 'persist:flow'
-
-/** Agente de usuario de Chrome normal (sin "Electron"), para que Google no rechace la página. */
-function agenteChrome(): string {
-  const chrome = process.versions.chrome
-  const so = process.platform === 'win32' ? 'Windows NT 10.0; Win64; x64'
-    : process.platform === 'darwin' ? 'Macintosh; Intel Mac OS X 10_15_7' : 'X11; Linux x86_64'
-  return `Mozilla/5.0 (${so}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chrome} Safari/537.36`
-}
 
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const azar = (min: number, max: number) => Math.round((min + Math.random() * Math.max(0, max - min)) * 1000)
@@ -19,53 +10,20 @@ const azar = (min: number, max: number) => Math.round((min + Math.random() * Mat
  * Navegador de Flow dentro de la app. La sesión de Google queda en el perfil "persist:flow"
  * de tu computadora. Ni la app ni la IA ven tu contraseña: tú inicias sesión en la página.
  */
-export class ControlFlow {
-  private vista: WebContentsView | null = null
+export class ControlFlow extends VentanaWeb {
   private carpetaDescargas: string | null = null
   private prefijo = ''
   private detener = false
 
-  constructor(private ventana: BrowserWindow, private url: () => string) {
-    const ses = session.fromPartition(PARTICION)
-    ses.setUserAgent(agenteChrome())
-    ses.on('will-download', (_e, item) => {
-      if (!this.carpetaDescargas) return
-      const nombre = `${this.prefijo}${item.getFilename()}`
-      item.setSavePath(join(this.carpetaDescargas, nombre))
-      item.once('done', (_ev, estado) => {
-        this.ventana.webContents.send('flow:descarga', { nombre, estado })
-      })
-    })
+  constructor(ventana: BrowserWindow, url: () => string) {
+    super(ventana, 'persist:flow', url)
   }
 
-  abrir(bounds: Rectangle): void {
-    if (!this.vista) {
-      this.vista = new WebContentsView({ webPreferences: { partition: PARTICION, sandbox: true, contextIsolation: true } })
-      this.vista.webContents.setWindowOpenHandler(({ url }) => {
-        // Las ventanas de inicio de sesión de Google se abren en la misma vista.
-        this.vista?.webContents.loadURL(url)
-        return { action: 'deny' }
-      })
-      this.vista.webContents.loadURL(this.url())
-    }
-    this.ventana.contentView.addChildView(this.vista)
-    this.vista.setBounds(bounds)
-  }
-
-  mover(bounds: Rectangle): void {
-    this.vista?.setBounds(bounds)
-  }
-
-  ocultar(): void {
-    if (this.vista) this.ventana.contentView.removeChildView(this.vista)
-  }
-
-  inspeccionar(): void {
-    this.vista?.webContents.openDevTools({ mode: 'detach' })
-  }
-
-  recargar(): void {
-    this.vista?.webContents.loadURL(this.url())
+  protected alDescargar(item: DownloadItem): void {
+    if (!this.carpetaDescargas) return
+    const nombre = `${this.prefijo}${item.getFilename()}`
+    item.setSavePath(join(this.carpetaDescargas, nombre))
+    item.once('done', (_ev, estado) => this.avisar('flow:descarga', { nombre, estado }))
   }
 
   /** Las descargas que hagas en Flow van a la carpeta images/ del reel, con el número de escena delante. */
@@ -75,7 +33,7 @@ export class ControlFlow {
   }
 
   async tieneSesion(): Promise<boolean> {
-    const cookies = await session.fromPartition(PARTICION).cookies.get({ domain: '.google.com' })
+    const cookies = await this.ses.cookies.get({ domain: '.google.com' })
     return cookies.some((c) => c.name === 'SID' || c.name === '__Secure-3PSID')
   }
 

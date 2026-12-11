@@ -7,7 +7,7 @@ import { HERRAMIENTAS } from './herramientas'
  * Aquí no hay claves: lo que las necesita se pide a la app abierta.
  */
 const servidor = new McpServer(
-  { name: 'mesa-studio', version: '0.2.0' },
+  { name: 'mesa-studio', version: '0.3.0' },
   {
     instructions:
       'Herramientas para producir reels con Mesa Studio: mesas, guiones, voz, Flow, reglas, exportación y subida. Empieza con estado_app. ' +

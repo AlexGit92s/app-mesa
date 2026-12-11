@@ -17,7 +17,8 @@ const DESDE_ENV: Partial<Record<keyof Ajustes, string>> = {
   youtubeClientId: 'YOUTUBE_CLIENT_ID',
   youtubeClientSecret: 'YOUTUBE_CLIENT_SECRET',
   youtubeRefreshToken: 'YOUTUBE_REFRESH_TOKEN',
-  carpetaTrabajo: 'MESA_CARPETA'
+  carpetaTrabajo: 'MESA_CARPETA',
+  remotionCarpeta: 'MESA_REMOTION'
 }
 
 function archivo(): string {

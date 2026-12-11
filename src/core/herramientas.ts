@@ -1,5 +1,3 @@
-import { existsSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
 import { z } from 'zod'
 import { revisarReel } from '@shared/reglas'
 import { GuionReel, Mesa, NOMBRE_PROVEEDOR, ProveedorIA, Recurso } from '@shared/types'
@@ -8,6 +6,7 @@ import {
   listarReels, nuevoReel, rutaDeReel
 } from './espacio'
 import { leerPuente, llamarApp } from './puente'
+import { archivosDelReel, vistaDelReel } from './vista'
 
 /**
  * Herramientas de Mesa Studio para cualquier IA (Claude Code, Codex u otra con MCP) y para la línea de comandos.
@@ -37,17 +36,6 @@ function reelEn(ruta: unknown) {
   return { ruta: r, reel: leerReel(r) }
 }
 
-function archivosDelReel(ruta: string) {
-  const imgs = existsSync(join(ruta, 'images')) ? readdirSync(join(ruta, 'images')).filter((f) => /\.(png|jpe?g|webp)$/i.test(f)).sort() : []
-  const video = ['out/reel.mp4', 'out/video.mp4', 'reel.mp4'].map((f) => join(ruta, f)).find((f) => existsSync(f)) ?? null
-  return {
-    voz: existsSync(join(ruta, 'voice.mp3')),
-    palabras: existsSync(join(ruta, 'words.json')),
-    musica: existsSync(join(ruta, 'music.mp3')),
-    imagenes: imgs,
-    video
-  }
-}
 
 const proveedorOpcional = ProveedorIA.optional().describe(`Quién escribe. Si no lo pones, se usa el de Accesos. Opciones: ${Object.entries(NOMBRE_PROVEEDOR).map(([k, v]) => `${k} = ${v}`).join('; ')}`)
 const ruta = z.string().describe('Carpeta del reel (la devuelve crear_reel o listar_reels).')
@@ -178,9 +166,16 @@ export const HERRAMIENTAS: Herramienta[] = [
   {
     nombre: 'tiempos_desde_audio',
     titulo: 'Sacar tiempos de un audio',
-    descripcion: 'Si la voz se hizo fuera de la app, transcribe ese audio con ElevenLabs y crea words.json. Necesita la app abierta.',
-    entrada: { ruta, archivo: z.string().describe('Ruta del audio (mp3, wav, m4a).') },
+    descripcion: 'Crea words.json (tiempo de cada palabra) desde un audio hecho fuera de la app, por ejemplo la voz bajada de la web de ElevenLabs. Usa la API de ElevenLabs si hay clave; si no, Whisper instalado en la compu; si tampoco, estima y avisa. Si no pasas archivo, usa voice.mp3 del reel. Necesita la app abierta.',
+    entrada: { ruta, archivo: z.string().optional().describe('Ruta del audio (mp3, wav, m4a). Por defecto voice.mp3 del reel.') },
     correr: async (a) => llamarApp('tiempos_desde_audio', { ruta: reelEn(a.ruta).ruta, archivo: a.archivo })
+  },
+  {
+    nombre: 'elevenlabs_web_llenar',
+    titulo: 'Pegar el guion en la ventana de ElevenLabs',
+    descripcion: 'Abre la ventana de ElevenLabs dentro de la app (con la sesión web del usuario, sin API) y pega el guion con sus etiquetas de emoción. El usuario elige la voz, genera y descarga; la descarga se guarda como voice.mp3 del reel y luego se sacan los tiempos solos. No genera ni gasta nada por sí misma. Necesita la app abierta.',
+    entrada: { ruta },
+    correr: async (a) => llamarApp('elevenlabs_web_llenar', { ruta: reelEn(a.ruta).ruta })
   },
   {
     nombre: 'prompts_flow',
@@ -233,6 +228,31 @@ export const HERRAMIENTAS: Herramienta[] = [
     correr: async (a) => {
       const { ruta: r, reel } = reelEn(a.ruta)
       return exportarParaConsola(r, reel, mesaPorId(reel.mesaId))
+    }
+  },
+  {
+    nombre: 'proponer_ideas',
+    titulo: 'Proponer ideas de reel con la IA de la app',
+    descripcion: 'Pide a la IA elegida en la app (suscripción o API) de 3 a 5 ideas para la mesa, siguiendo la conversación que pases. Devuelve {mensaje, ideas:[{titulo, gancho, resumen}]}. Tú también puedes proponer ideas por tu cuenta; cuando el usuario acepte una, usa crear_reel con esa idea y luego escribe el guion. Necesita la app abierta.',
+    entrada: {
+      mesaId: z.string(),
+      conversacion: z.array(z.object({ quien: z.enum(['tu', 'ia']), texto: z.string() })).optional().describe('Lo hablado hasta ahora: "tu" = el usuario, "ia" = la IA.'),
+      proveedor: proveedorOpcional
+    },
+    correr: async (a) => llamarApp('proponer_ideas', { mesaId: mesaPorId(String(a.mesaId)).id, conversacion: a.conversacion ?? [], proveedor: a.proveedor })
+  },
+  {
+    nombre: 'vista_previa',
+    titulo: 'Ver cómo quedaría el reel',
+    descripcion: 'Arma la vista previa del reel con las imágenes, la voz y los cortes según la voz ([GOLPE] = destello, [SALTO] = corte a negro). Devuelve qué falta (escenas sin imagen, voz, tiempos reales). Si la app está abierta, la muestra en pantalla para el usuario.',
+    entrada: { ruta },
+    soloLectura: true,
+    correr: async (a) => {
+      const { ruta: r, reel } = reelEn(a.ruta)
+      const { resumen } = vistaDelReel(carpeta(), r, reel, mesaPorId(reel.mesaId))
+      let enPantalla = false
+      if (leerPuente()) enPantalla = Boolean(await llamarApp('vista_previa', { ruta: r }).catch(() => false))
+      return { ...resumen, enPantalla }
     }
   },
   {

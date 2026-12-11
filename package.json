@@ -1,6 +1,6 @@
 {
   "name": "app-mesa",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Mesa de guiones de escritorio: la IA (Claude o GPT) escribe el guion, ElevenLabs pone la voz, Google Flow genera las imágenes y la skill motor arma el reel en Remotion.",
   "license": "MIT",
   "private": true,
@@ -20,7 +20,9 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "@remotion/player": "4.0.549",
     "openai": "^7.73.0",
+    "remotion": "4.0.549",
     "zod": "^4.6.7"
   },
   "devDependencies": {

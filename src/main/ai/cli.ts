@@ -22,7 +22,7 @@ export interface EstadoCLI {
 const esWindows = process.platform === 'win32'
 
 /** En Windows las CLIs de npm son .cmd y necesitan shell; ahí cada argumento va entre comillas. */
-function ejecutar(
+export function ejecutar(
   cmd: string,
   args: string[],
   opts: { entrada?: string; cwd?: string; quitarEnv?: string[]; timeoutMs?: number } = {}

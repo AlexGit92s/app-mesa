@@ -6,8 +6,11 @@ import { Mesas } from './pages/Mesas'
 import { Reels } from './pages/Reels'
 import { Flow, type PedidoFlow } from './pages/Flow'
 import { Publicar, type Borrador } from './pages/Publicar'
+import { Guiado } from './pages/Guiado'
+import { Eleven } from './pages/Eleven'
+import { Vista } from './pages/Vista'
 
-export type Pagina = 'accesos' | 'mesas' | 'reels' | 'flow' | 'publicar'
+export type Pagina = 'accesos' | 'mesas' | 'guiado' | 'reels' | 'flow' | 'eleven' | 'vista' | 'publicar'
 export interface ReelAbierto { ruta: string; reel: Reel }
 
 export function App() {
@@ -17,6 +20,8 @@ export function App() {
   const [abierto, setAbierto] = useState<ReelAbierto | null>(null)
   const [pedidoFlow, setPedidoFlow] = useState<PedidoFlow | null>(null)
   const [borradorIA, setBorradorIA] = useState<Borrador | null>(null)
+  const [pedidoEleven, setPedidoEleven] = useState(0)
+  const [vezVista, setVezVista] = useState(0)
 
   // Lo que pide tu IA desde Claude Code o Codex (MCP) llega aquí.
   useEffect(() => {
@@ -33,7 +38,15 @@ export function App() {
       const x = d as { ruta: string; borrador: Borrador }
       abrir(x.ruta).then(() => { setPagina('publicar'); setBorradorIA(x.borrador) }).catch(() => {})
     })
-    return () => { q1(); q2(); q3() }
+    const q4 = window.mesa.escuchar('puente:eleven', (d) => {
+      const x = d as { ruta: string }
+      abrir(x.ruta).then(() => { setPagina('eleven'); setPedidoEleven(Date.now()) }).catch(() => {})
+    })
+    const q5 = window.mesa.escuchar('puente:vista', (d) => {
+      const x = d as { ruta: string }
+      abrir(x.ruta).then(() => { setPagina('vista'); setVezVista(Date.now()) }).catch(() => {})
+    })
+    return () => { q1(); q2(); q3(); q4(); q5() }
   }, [])
 
   const cargarMesas = async () => {
@@ -50,7 +63,7 @@ export function App() {
     <div className="app">
       <nav>
         <h1>Mesa Studio</h1>
-        {([['accesos', '1 · Accesos'], ['mesas', '2 · Mesas'], ['reels', '3 · Guion y voz'], ['flow', '4 · Flow'], ['publicar', '5 · Revisar y subir']] as const).map(([id, txt]) => (
+        {([['accesos', 'Accesos'], ['mesas', 'Mesas'], ['guiado', 'Reel guiado'], ['reels', 'Guion'], ['flow', 'Imágenes (Flow)'], ['eleven', 'Voz (ElevenLabs)'], ['vista', 'Vista previa'], ['publicar', 'Revisar y subir']] as const).map(([id, txt]) => (
           <button key={id} className={pagina === id ? 'activo' : ''} onClick={() => ir(id)}>{txt}</button>
         ))}
         <div className="reel-actual">{abierto ? <>Reel: <b>{abierto.reel.guion?.titulo ?? abierto.reel.id}</b></> : 'Sin reel abierto'}</div>
@@ -58,8 +71,11 @@ export function App() {
       <main>
         {pagina === 'accesos' && <Accesos />}
         {pagina === 'mesas' && <Mesas mesas={mesas} alGuardar={setMesas} />}
+        {pagina === 'guiado' && <Guiado mesas={mesas} mesa={mesa} setMesaId={setMesaId} abierto={abierto} setAbierto={setAbierto} irA={ir} pegarEnEleven={() => setPedidoEleven(Date.now())} />}
         {pagina === 'reels' && <Reels mesas={mesas} mesa={mesa} setMesaId={setMesaId} abierto={abierto} setAbierto={setAbierto} />}
         {pagina === 'flow' && <Flow abierto={abierto} pedido={pedidoFlow} />}
+        {pagina === 'eleven' && <Eleven abierto={abierto} pedido={pedidoEleven} alListo={() => abierto && llamar<ReelAbierto>('reels:abrir', abierto.ruta).then(setAbierto).catch(() => {})} />}
+        {pagina === 'vista' && <Vista abierto={abierto} vez={vezVista} />}
         {pagina === 'publicar' && <Publicar abierto={abierto} setAbierto={setAbierto} externo={borradorIA} limpiarExterno={() => setBorradorIA(null)} />}
       </main>
     </div>

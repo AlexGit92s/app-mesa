@@ -28,7 +28,7 @@ describe.skipIf(!hay)('servidor MCP', () => {
   it('expone las herramientas y ninguna publica', async () => {
     const { tools } = await cliente.listTools()
     const nombres = tools.map((t) => t.name)
-    expect(nombres).toEqual(expect.arrayContaining(['crear_reel', 'guardar_guion', 'generar_voz', 'flow_llenar_escena', 'revisar_reglas', 'preparar_subida']))
+    expect(nombres).toEqual(expect.arrayContaining(['crear_reel', 'guardar_guion', 'generar_voz', 'flow_llenar_escena', 'revisar_reglas', 'preparar_subida', 'proponer_ideas', 'elevenlabs_web_llenar', 'vista_previa']))
     expect(nombres.some((n) => /publicar|confirmar|etiqueta/.test(n))).toBe(false)
   })
 
@@ -51,6 +51,15 @@ describe.skipIf(!hay)('servidor MCP', () => {
     const r = await cliente.callTool({ name: 'generar_voz', arguments: { ruta: reels[0].ruta } })
     expect(r.isError).toBe(true)
     expect(texto(r)).toContain('no está abierta')
+  })
+
+  it('la vista previa dice qué falta aunque la app esté cerrada', async () => {
+    const mesas = json(await cliente.callTool({ name: 'listar_mesas', arguments: {} }))
+    const reels = json(await cliente.callTool({ name: 'listar_reels', arguments: { mesaId: mesas[0].id } }))
+    const v = json(await cliente.callTool({ name: 'vista_previa', arguments: { ruta: reels[0].ruta } }))
+    expect(v.escenasSinImagen).toEqual([1, 2, 3])
+    expect(v.voz).toBe(false)
+    expect(v.enPantalla).toBe(false)
   })
 
   it('no deja tocar carpetas fuera de la carpeta de trabajo', async () => {

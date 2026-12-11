@@ -112,6 +112,12 @@ export interface Ajustes {
   elevenlabsApiKey: string
   elevenlabsVozId: string
   elevenlabsModelo: string
+  /** Página de texto a voz de ElevenLabs para la ventana web (tu suscripción, sin API). */
+  elevenlabsWebUrl: string
+  /** Modelo de Whisper local para sacar tiempos cuando no hay clave de ElevenLabs. */
+  whisperModelo: string
+  /** Carpeta de tu proyecto Remotion con tu kit, si quieres usarlo para la vista y el render. */
+  remotionCarpeta: string
   flowUrl: string
   flowModoAutomatico: boolean
   flowPausaMinSeg: number
@@ -133,6 +139,9 @@ export const AJUSTES_POR_DEFECTO: Ajustes = {
   elevenlabsApiKey: '',
   elevenlabsVozId: '',
   elevenlabsModelo: 'eleven_v3',
+  elevenlabsWebUrl: 'https://elevenlabs.io/app/speech-synthesis/text-to-speech',
+  whisperModelo: 'small',
+  remotionCarpeta: '',
   flowUrl: 'https://labs.google/fx/tools/flow',
   flowModoAutomatico: false,
   flowPausaMinSeg: 25,

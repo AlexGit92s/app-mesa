@@ -10,6 +10,9 @@ const GRUPOS: Record<string, Campo[]> = {
   claude: [{ k: 'anthropicApiKey', t: 'Clave de Anthropic', secreto: true }, { k: 'claudeModelo', t: 'Modelo de Claude' }],
   openai: [{ k: 'openaiApiKey', t: 'Clave de OpenAI', secreto: true }, { k: 'openaiModelo', t: 'Modelo de OpenAI' }],
   elevenlabs: [{ k: 'elevenlabsApiKey', t: 'Clave de ElevenLabs', secreto: true }, { k: 'elevenlabsVozId', t: 'Voice ID por defecto' }, { k: 'elevenlabsModelo', t: 'Modelo de voz' }],
+  'elevenlabs-web': [{ k: 'elevenlabsWebUrl', t: 'Página de texto a voz de ElevenLabs' }],
+  whisper: [{ k: 'whisperModelo', t: 'Modelo de Whisper (tiny, base, small, medium; más grande = más lento y más exacto)' }],
+  remotion: [{ k: 'remotionCarpeta', t: 'Carpeta de tu proyecto Remotion (la que tiene package.json)' }],
   flow: [
     { k: 'flowUrl', t: 'Dirección de Flow' },
     { k: 'flowModoAutomatico', t: 'Modo automático (la app pulsa generar por ti; más riesgo de bloqueo)', tipo: 'check' },
