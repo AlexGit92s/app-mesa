@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "notas": "Reglas generales del chequeo antes de publicar. Edítalas o copia este archivo como reglas.json en tu carpeta de trabajo para sobreescribirlas.",
+  "duracion": { "minSeg": 10, "maxSeg": 180, "nota": "Facebook no paga reels de menos de 10 s en el programa de monetización de reels." },
+  "ganchoMaxPalabrasPrimeraLinea": 14,
+  "hashtagsMax": 6,
+  "publicacionMaxCaracteres": 2200,
+  "ceboDeInteraccion": [
+    "comenta si", "comenta \"", "dale like", "dale me gusta", "comparte si", "comparte este", "etiqueta a",
+    "escribe amén", "escribe amen", "sígueme para", "siguenos para ver", "si llegaste hasta aquí"
+  ],
+  "datosPersonales": ["\\b\\d{4}[- ]?\\d{4}\\b", "[\\w.+-]+@[\\w-]+\\.[\\w.]+"],
+  "origenesQuePidenLicencia": ["banco-libre", "licenciado", "desconocido"]
+}

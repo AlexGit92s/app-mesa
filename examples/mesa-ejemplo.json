@@ -1,0 +1,17 @@
+{
+  "id": "ejemplo-historias",
+  "nombre": "Historias de misterio (ejemplo)",
+  "pagina": "Mi página de Facebook",
+  "idioma": "es",
+  "estilo": "Aquí pegas tu guía de estilo o prompt maestro. Se guarda solo en tu computadora (mesas.json en tu carpeta de trabajo) y no se sube a GitHub.\n\nEjemplo: historias humanas de gente común con un giro al final, narrador cercano, sin morbo.",
+  "reglasExtra": ["El caso no identifica a personas reales sin su permiso."],
+  "kit": [
+    { "nombre": "headline", "descripcion": "Titular grande sobre la imagen", "campos": ["texto"] },
+    { "nombre": "counter", "descripcion": "Cifra que sube de 0 al valor", "campos": ["valor", "prefijo", "sufijo"] },
+    { "nombre": "notification", "descripcion": "Notificación de celular", "campos": ["app", "texto"] },
+    { "nombre": "route", "descripcion": "Ruta entre dos lugares en un mapa", "campos": ["desde", "hasta"] },
+    { "nombre": "tarjetaCorte", "descripcion": "Tarjeta de salto de tiempo", "campos": ["texto"] }
+  ],
+  "vozId": "",
+  "duracionObjetivoSeg": 90
+}
